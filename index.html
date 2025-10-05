@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🎬 Movie Recommendation App</title>
+  <style>
+    body {
+      font-family: "Segoe UI", sans-serif;
+      margin: 40px;
+      background: #f4f7fc;
+      color: #333;
+    }
+    h1 {
+      text-align: center;
+      color: #e50914;
+    }
+    button {
+      background: #e50914;
+      color: white;
+      padding: 10px 15px;
+      margin: 5px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #b0060f;
+    }
+    pre {
+      background: #fff;
+      padding: 15px;
+      border-radius: 10px;
+      box-shadow: 0 3px 6px rgba(0,0,0,0.1);
+      min-height: 120px;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>🎬 Movie Recommendation App</h1>
+
+  <div style="text-align:center;">
+    <button onclick="addMovie('Inception', 'Sci-Fi', 9.2)">Add Movie</button>
+    <button onclick="addMovie('The Dark Knight', 'Action', 9.0)">Add Movie</button>
+    <button onclick="addMovie('La La Land', 'Romance', 8.3)">Add Movie</button>
+    <button onclick="rateMovie('Inception', 9.5)">Rate Movie</button>
+    <button onclick="recommendMovies()">Recommend Movies</button>
+    <button onclick="showStats()">Show Stats</button>
+  </div>
+
+  <pre id="output"></pre>
+
+  <script>
+    // 🔹 Global Scope: Movies Array
+    var movies = [
+      { name: "Interstellar", genre: "Sci-Fi", rating: 9.0 },
+      { name: "Joker", genre: "Drama", rating: 8.5 },
+      { name: "Avengers", genre: "Action", rating: 8.8 }
+    ];
+
+    // 🔹 Hoisting Example: call before definition
+    recommendMovies();
+
+    // 🔹 Function Declaration (hoisted)
+    function recommendMovies(genre = "Sci-Fi") {
+      // Local Scope
+      const genreMovies = movies.filter(movie => movie.genre === genre);
+      const topMovies = genreMovies.filter(movie => movie.rating >= 8.5);
+
+      // Block Scope Example
+      for (let i = 0; i < topMovies.length; i++) {
+        let note = `🔥 ${topMovies[i].name} is a great ${genre} movie!`;
+        console.log(note);
+      }
+
+      if (topMovies.length > 0) {
+        display(`🎥 Recommended ${genre} Movies:\n` + topMovies.map(m => m.name).join(", "));
+      } else {
+        display(`⚠️ No ${genre} movies found.`);
+      }
+    }
+
+    // 🔹 Add a new movie (using push)
+    function addMovie(name, genre, rating) {
+      movies.push({ name, genre, rating });
+      display(`✅ Added movie: ${name} (${genre}) - Rating: ${rating}`);
+    }
+
+    // 🔹 Rate a movie and show hoisting of var
+    function rateMovie(name, newRating) {
+      var rating; // hoisted as undefined
+      console.log("Before assignment, rating =", rating); // undefined
+
+      rating = newRating; // assigned later
+      let movie = movies.find(m => m.name === name);
+
+      if (movie) {
+        movie.rating = rating;
+        display(`⭐ Updated "${name}" rating to ${rating}`);
+      } else {
+        display(`❌ Movie "${name}" not found.`);
+      }
+    }
+
+    // 🔹 Show movie stats using array methods
+    function showStats() {
+      // Reduce → Average rating
+      const avgRating = movies.reduce((sum, m) => sum + m.rating, 0) / movies.length;
+
+      // Some → Any movie with rating > 9
+      const hasTopMovie = movies.some(m => m.rating > 9);
+
+      // Sort → Sort by rating descending
+      const sortedMovies = [...movies].sort((a, b) => b.rating - a.rating);
+
+      // Map & Join → Display names
+      const movieList = sortedMovies.map(m => `${m.name} (${m.rating})`).join(", ");
+
+      display(
+        `📊 Movie Stats:\nAverage Rating: ${avgRating.toFixed(2)}\n` +
+        `Any Movie > 9: ${hasTopMovie}\n` +
+        `Sorted by Rating: ${movieList}`
+      );
+    }
+
+    // 🔹 Helper Function to Display Output
+    function display(message) {
+      document.getElementById("output").innerText = message;
+    }
+  </script>
+
+</body>
+</html>
